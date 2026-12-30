@@ -866,6 +866,56 @@ button.primary:hover { background: var(--gold2); border-color: var(--gold2); }
 .rz-tag-drop     { background: rgba(0,0,0,0.35); color: #fca5a5; border: 1px solid rgba(252,165,165,0.35); }
 .rz-strong { font-weight: 700; color: #fff; }
 .rz-dim    { color: rgba(255,255,255,0.55); font-size: 10.5px; }
+
+/* ── CHAMPIONSHIP WEEK ── */
+.cw {
+  position: relative; overflow: hidden; margin-bottom: 1.75rem; padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid rgba(240,180,41,0.45); border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse at 0% 30%, rgba(239,68,68,0.20), transparent 52%),
+    radial-gradient(ellipse at 100% 30%, rgba(59,130,246,0.20), transparent 52%),
+    var(--dark);
+}
+.cw-top { text-align: center; }
+.cw-kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text2); }
+.cw-title { font-family: var(--font-display); font-size: clamp(34px, 7vw, 60px); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; color: var(--gold); margin: 4px 0 8px; }
+.cw-tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--black); background: var(--gold); border-radius: 4px; padding: 3px 10px; }
+.cw-fight { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 14px; align-items: center; margin-top: 1.25rem; text-align: center; }
+.cw-side { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.cw-ring { border-radius: 50%; padding: 3px; }
+.cw-a .cw-ring { background: var(--red); } .cw-b .cw-ring { background: #3b82f6; }
+.cw-name { font-family: var(--font-display); font-size: clamp(19px, 4.2vw, 34px); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; margin-top: 10px; overflow-wrap: anywhere; }
+.cw-score { font-family: var(--font-display); font-size: clamp(34px, 8vw, 64px); font-weight: 800; line-height: 1; margin-top: 8px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.cw-score.lead { color: var(--gold); }
+.cw-vs { font-family: var(--font-display); font-size: clamp(24px, 5vw, 44px); font-weight: 900; font-style: italic; color: var(--text3); }
+.cw-tape { width: 100%; border-collapse: collapse; margin-top: 1.25rem; table-layout: fixed; }
+.cw-tape td, .cw-tape th { padding: 8px 4px; border-top: 1px solid var(--border); font-size: 13px; text-align: center; overflow-wrap: anywhere; }
+.cw-tape td { font-weight: 600; color: var(--text); }
+.cw-tape th { width: 28%; font-weight: 400; color: var(--text2); font-size: 12px; }
+.cw details { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 10px; }
+.cw summary { cursor: pointer; text-align: center; font-size: 13px; font-weight: 600; color: var(--gold); padding: 6px; }
+.cw-line { display: grid; grid-template-columns: minmax(0,1fr) 46px 52px 46px minmax(0,1fr); gap: 6px; align-items: center; padding: 7px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.cw-line b { font-family: var(--font-display); font-size: 17px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.cw-line i { font-style: normal; font-size: 11px; color: var(--text2); text-align: center; }
+.cw-line span:first-child { text-align: right; }
+.cw-third { margin-top: 1rem; padding: 10px 14px; border-radius: var(--radius-lg); background: rgba(255,255,255,0.04); display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; align-items: center; font-size: 13px; color: var(--text2); }
+.cw-third strong { color: var(--text); }
+.cw-note { text-align: center; font-size: 11px; color: var(--text2); margin-top: 10px; }
+.cw-winner { text-align: center; padding: 1rem 0 0.25rem; display: flex; flex-direction: column; align-items: center; }
+.cw-trophy { font-size: 60px; line-height: 1; margin-bottom: 10px; }
+.cw-winner .cw-ring { background: var(--gold); }
+.cw-champ { font-family: var(--font-display); font-size: clamp(38px, 10vw, 88px); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 0.95; color: var(--text); margin: 14px 0 8px; overflow-wrap: anywhere; }
+.cw-final { font-size: 15px; color: var(--text2); }
+.cw-final strong { color: var(--gold); }
+.cw-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cw-confetti span { position: absolute; top: -20px; width: 8px; height: 14px; opacity: 0; animation: cw-fall linear 4 both; }
+@keyframes cw-fall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(900px) rotate(720deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cw-confetti { display: none; } }
+@media (max-width: 640px) {
+  .cw { padding: 1.1rem 0.8rem 1rem; }
+  .cw-fight { gap: 8px; }
+  .cw-line { grid-template-columns: minmax(0,1fr) 38px 38px 38px minmax(0,1fr); gap: 4px; font-size: 12px; }
+}
 </style>
 </head>
 <body>
@@ -1210,6 +1260,7 @@ function computeStats(allData, leagueName, playerMap={}) {
   const allMatchups = [];
   const seasonSummaries = [];
   const champRosters = [];
+  const finals = []; // past title games: {season, a, b, w} by owner
 
   for (const {lg, rosters, matchupsByWeek, bracket} of allData) {
     const rto = {};
@@ -1251,9 +1302,10 @@ function computeStats(allData, leagueName, playerMap={}) {
     if (bracket?.length) {
       const maxR = Math.max(...bracket.map(b=>b.r||0));
       const champGame = bracket.find(b=>b.r===maxR&&(b.p===1||(!b.p)));
-      if (champGame?.w) { const co=rto[champGame.w]; if(co) M(co).championships++; }
-      const r1rosters = new Set(bracket.filter(b=>b.r===1).flatMap(b=>[b.t1,b.t2]).filter(Boolean));
-      for (const rid of r1rosters) { const oid=rto[rid]; if(oid) M(oid).playoffApps++; }
+      if (champGame?.w) { const co=rto[champGame.w]; if(co) M(co).championships++; finals.push({season:lg.season,a:rto[champGame.t1],b:rto[champGame.t2],w:co}); }
+      // Every team in the winners bracket made the playoffs, including first-round byes
+      const playoffRosters = new Set(bracket.flatMap(b=>[b.t1,b.t2]).filter(Boolean));
+      for (const rid of playoffRosters) { const oid=rto[rid]; if(oid) M(oid).playoffApps++; }
 
       // Store champion's roster for the Championships tab
       if (champGame?.w) {
@@ -1425,7 +1477,7 @@ function computeStats(allData, leagueName, playerMap={}) {
     if (r.owner_id) latestRosterOwner[r.roster_id] = r.owner_id;
   }
 
-  return {leagueName,managers,eligibleManagers,ownershipChanges,seasonSummaries,allMatchups,userMap,avatarMap,totalGames,avgScore,seasons,highGame,lowGame,closestGame,blowout,badLuck,topScorers,topAvgScorers,mostTraded,mostCut,playerMap,champRosters,playerPoints2024,lastSeason,recentRawTxns,latestRosterOwner};
+  return {leagueName,managers,eligibleManagers,ownershipChanges,seasonSummaries,allMatchups,userMap,avatarMap,totalGames,avgScore,seasons,highGame,lowGame,closestGame,blowout,badLuck,topScorers,topAvgScorers,mostTraded,mostCut,playerMap,champRosters,finals,playerPoints2024,lastSeason,recentRawTxns,latestRosterOwner};
 }
 
 function renderDashboard() {
@@ -1470,6 +1522,8 @@ function renderDashboard() {
     }
   };
 
+  champWeekReady = refreshChampWeek();
+
   // Build the ticker once (idempotent — skip if already populated)
   if (!document.getElementById('rz-track')?.dataset.built) {
     const latestLeagueId = dashData?._leagueId;
@@ -1488,12 +1542,14 @@ function renderTab(force = false) {
   if (!el) return;
   if (!force && currentTab !== 'salaries' && tabCache[currentTab]) {
     el.innerHTML = tabCache[currentTab];
+    if (currentTab === 'overview') paintChampWeek();
     return;
   }
   const fns = {overview:tabOverview,leaderboards:tabLeaderboards,records:tabRecords,'head-to-head':tabH2H,seasons:tabSeasons,ownership:tabOwnership,fun:tabFun,players:tabPlayers,champions:tabChampions,salaries:tabSalaries};
   const html = `<div class="tab-content-inner">${(fns[currentTab] || (() => ''))()}</div>`;
   tabCache[currentTab] = html;
   el.innerHTML = html;
+  if (currentTab === 'overview') paintChampWeek();
 }
 
 function lbCard(title, arr, valFn, subFn) {
@@ -1556,6 +1612,7 @@ function tabOverview() {
   const avgPPG = totalPts / (totalGames*2||1);
 
   return `
+    <div id="champ-week"></div>
     <!-- ── LEAGUE VITALS ── -->
     <div class="section-label">League at a glance</div>
     <div class="metrics">
@@ -1602,7 +1659,7 @@ function tabOverview() {
     </div>
 
     <!-- ── REIGNING CHAMP BANNER ── -->
-    ${reigningChamp ? `
+    <div id="reigning-champ">${reigningChamp ? `
     <div class="section-label">Reigning champion</div>
     <div class="card-solo champ-banner" style="background:linear-gradient(135deg,rgba(240,180,41,0.08) 0%,var(--dark2) 60%);border:1px solid rgba(240,180,41,0.2);border-radius:var(--radius-lg);padding:1.25rem 1.5rem">
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
@@ -1622,7 +1679,7 @@ function tabOverview() {
           </div>
         </div>
       </div>
-    </div>` : ''}
+    </div>` : ''}</div>
 
     <!-- ── CURRENT SEASON SNAPSHOT ── -->
     ${curStandings.length ? `
@@ -3188,6 +3245,171 @@ function renderMoneyTeams(salData, scoringMap, season) {
 }
 
 // ── REDZONE TICKER ─────────────────────────────────────────────
+// ── CHAMPIONSHIP WEEK ─────────────────────────────────────────────────────
+// Shows itself once both finalists are known, tracks the live score, then
+// celebrates the winner. Hides when the NFL season ends. Nothing to edit yearly.
+let champWeekReady = null;
+const champWeek = { data: null, timer: null, open: true };
+const cwEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadChampWeek() {
+  const id = dashData?._leagueId;
+  if (!id) return null;
+  const [lg, nfl, bracket, rosters] = await Promise.all([
+    fetchCached(`${API}/league/${id}`, `sc_league_${id}`),
+    fetchJ(`${API}/state/nfl`),
+    fetchJ(`${API}/league/${id}/winners_bracket`),
+    fetchCached(`${API}/league/${id}/rosters`, `sc_season_${id}_rosters`),
+  ]);
+  if (String(nfl.season) !== String(lg.season) || !['regular','post'].includes(nfl.season_type)) return null;
+  const final = (bracket||[]).find(b => b.p === 1);
+  if (!final) return null;
+
+  // Which NFL weeks each playoff round covers
+  const type = lg.settings?.playoff_round_type || 0; // 0: one week, 1: two-week final, 2: two weeks each
+  const start = lg.settings?.playoff_week_start || 15;
+  const weeksOf = r => {
+    const first = start + (r-1) * (type === 2 ? 2 : 1);
+    return type === 2 || (type === 1 && r === final.r) ? [first, first+1] : [first];
+  };
+  const isOver = r => nfl.season_type === 'post' || nfl.week > Math.max(...weeksOf(r));
+
+  const weekData = {};
+  const needed = [...new Set([...(final.r > 1 ? weeksOf(final.r-1) : []), ...weeksOf(final.r)])];
+  await Promise.all(needed.map(async w => {
+    weekData[w] = await fetchJ(`${API}/league/${id}/matchups/${w}`) || [];
+  }));
+  const entry = (w, rid) => (weekData[w]||[]).find(m => m.roster_id === rid);
+  const pts = (rid, r) => weeksOf(r).reduce((s,w) => { const e = entry(w,rid); return s + (e?.custom_points ?? e?.points ?? 0); }, 0);
+
+  // Sleeper can lag in advancing teams, so fall back to the scores of a finished round
+  const game = m => bracket.find(b => b.m === m);
+  const team = (g, slot) => {
+    if (g[slot]) return g[slot];
+    const from = g[`${slot}_from`];
+    if (!from) return null;
+    const res = result(game(from.w ?? from.l));
+    return res ? (from.w ? res.w : res.l) : null;
+  };
+  const result = g => {
+    if (!g) return null;
+    if (g.w && g.l) return { w: g.w, l: g.l };
+    const a = team(g,'t1'), b = team(g,'t2');
+    if (!a || !b || !isOver(g.r)) return null;
+    const pa = pts(a,g.r), pb = pts(b,g.r);
+    return pa === pb ? null : pa > pb ? { w: a, l: b } : { w: b, l: a };
+  };
+
+  const owner = rid => rosters.find(r => r.roster_id === rid)?.owner_id;
+  const side = (g, slot) => {
+    const rid = team(g, slot);
+    if (!rid) return null;
+    const oid = owner(rid);
+    const semi = bracket.find(b => b.r === g.r-1 && [team(b,'t1'),team(b,'t2')].includes(rid) && !b.p);
+    const opp = semi && [team(semi,'t1'),team(semi,'t2')].find(x => x !== rid);
+    const last = [...weeksOf(g.r)].reverse().map(w => entry(w,rid)).find(e => e?.starters?.length && (e.points || weeksOf(g.r).length === 1)) || entry(weeksOf(g.r)[0], rid);
+    return {
+      rid, oid, name: dashData.userMap[oid] || 'TBD', pts: pts(rid, g.r),
+      semi: opp ? { name: dashData.userMap[owner(opp)] || '', us: pts(rid,semi.r), them: pts(opp,semi.r) } : null,
+      starters: (last?.starters||[]).map((pid,i) => ({ name: pid === '0' ? 'Empty' : dashData.playerMap[pid]?.name || pid, pts: last.starters_points?.[i] ?? 0 })),
+    };
+  };
+  const build = g => {
+    const a = g && side(g,'t1'), b = g && side(g,'t2');
+    return a && b ? { a, b, winner: result(g)?.w || null } : null;
+  };
+  const main = build(final);
+  if (!main) return null;
+  const slotNames = {SUPER_FLEX:'SFLX', REC_FLEX:'FLEX', WRRB_FLEX:'FLEX'};
+  return {
+    ...main, season: lg.season, weeks: weeksOf(final.r),
+    phase: main.winner ? 'done' : main.a.pts || main.b.pts ? 'live' : 'pre',
+    slots: (lg.roster_positions||[]).filter(p => !['BN','IR','TAXI'].includes(p)).map(p => slotNames[p] || p),
+    third: build(bracket.find(b => b.p === 3)),
+  };
+}
+
+function champWeekHTML(d) {
+  const { a, b } = d;
+  const { managers, seasonSummaries, finals = [] } = dashData;
+  const mgr = s => managers.find(m => m.ownerId === s.oid) || {};
+  const szn = s => seasonSummaries.find(x => x.season === d.season)?.managers.find(m => m.oid === s.oid) || {};
+  const past = finals.filter(f => f.season !== d.season);
+  const titles = s => past.filter(f => f.w === s.oid).length;
+  const met = past.filter(f => [f.a,f.b].includes(a.oid) && [f.a,f.b].includes(b.oid)).map(f => f.season);
+  const weekLabel = d.weeks.length > 1 ? `Weeks ${d.weeks.join('–')}` : `Week ${d.weeks[0]}`;
+  const rematch = met.length ? `<div class="cw-tag">Rematch of the ${met.join(' and ')} final${met.length > 1 ? 's' : ''}</div>` : '';
+  const score = (me, them) => d.phase === 'pre' ? '' : `<div class="cw-score${me.pts > them.pts ? ' lead' : ''}">${fmt(me.pts)}</div>`;
+  const corner = (s, o, cls) => `<div class="cw-side ${cls}"><div class="cw-ring">${av(s.name, s.oid, 72)}</div><div class="cw-name">${cwEsc(s.name)}</div>${score(s,o)}</div>`;
+  const row = (label, f) => `<tr><td>${f(a)}</td><th scope="row">${label}</th><td>${f(b)}</td></tr>`;
+  const h = mgr(a).h2h?.[b.oid];
+
+  const tape = `<table class="cw-tape"><tbody>
+    ${row('Record', s => `${szn(s).wins ?? 0}–${szn(s).losses ?? 0}`)}
+    ${row('Season points', s => fmt(szn(s).pf, 1))}
+    ${row('Previous titles', titles)}
+    ${h ? row('Regular-season wins vs each other', s => s === a ? h.w : h.l) : ''}
+    ${a.semi && b.semi ? row('Semifinal', s => `Beat ${cwEsc(s.semi.name)} ${fmt(s.semi.us)}–${fmt(s.semi.them)}`) : ''}
+  </tbody></table>`;
+
+  const n = Math.max(a.starters.length, b.starters.length);
+  const p = x => d.phase === 'pre' ? '–' : fmt(x?.pts ?? 0, 1);
+  const lineups = n ? `<details ${champWeek.open ? 'open' : ''} ontoggle="champWeek.open=this.open"><summary>Starting lineups</summary>
+    ${Array.from({length:n}, (_,i) => `<div class="cw-line"><span>${cwEsc(a.starters[i]?.name)}</span><b>${p(a.starters[i])}</b><i>${cwEsc(d.slots[i])}</i><b>${p(b.starters[i])}</b><span>${cwEsc(b.starters[i]?.name)}</span></div>`).join('')}
+  </details>` : '';
+
+  const t = d.third;
+  const third = t ? `<div class="cw-third"><span>🥉 Third-place game</span><span><strong>${cwEsc(t.a.name)}</strong>${d.phase==='pre'?'':' '+fmt(t.a.pts)} vs <strong>${cwEsc(t.b.name)}</strong>${d.phase==='pre'?'':' '+fmt(t.b.pts)}</span>${t.winner ? `<span>${cwEsc((t.winner === t.a.rid ? t.a : t.b).name)} takes third</span>` : ''}</div>` : '';
+
+  if (d.phase === 'done') {
+    const w = d.winner === a.rid ? a : b, l = w === a ? b : a;
+    const count = titles(w) + 1;
+    const colors = ['#f0b429','#ffd166','#f0efe8','#ef4444','#3b82f6'];
+    const confetti = Array.from({length:70}, (_,i) => `<span style="left:${(i*37)%100}%;background:${colors[i%5]};animation-duration:${3+(i%7)*0.5}s;animation-delay:${(i%13)*0.3}s"></span>`).join('');
+    return `<section class="cw" aria-label="${d.season} champion"><div class="cw-confetti" aria-hidden="true">${confetti}</div>
+      <div class="cw-winner"><div class="cw-trophy">🏆</div><div class="cw-ring">${av(w.name, w.oid, 110)}</div>
+        <div class="cw-champ">${cwEsc(w.name)}</div><div class="cw-title" style="font-size:clamp(24px,5vw,38px)">${d.season} DUDFL Champion</div>
+        <div class="cw-final">Beat ${cwEsc(l.name)} <strong>${fmt(w.pts)}–${fmt(l.pts)}</strong> · ${count === 1 ? 'First title' : `Title number ${count}`}</div></div>
+      ${lineups ? `<div class="cw-fight">${corner(a,b,'cw-a')}<div class="cw-vs">VS</div>${corner(b,a,'cw-b')}</div>${lineups}` : ''}${third}</section>`;
+  }
+  return `<section class="cw" aria-label="Championship week">
+    <div class="cw-top"><div class="cw-kicker">${d.season} final, ${weekLabel}</div><div class="cw-title">Championship Week</div>${rematch}</div>
+    <div class="cw-fight">${corner(a,b,'cw-a')}<div class="cw-vs">VS</div>${corner(b,a,'cw-b')}</div>
+    ${tape}${lineups}${third}
+    <div class="cw-note">${d.phase === 'pre' ? 'Scores appear here when the games start.' : 'Scores update every minute.'}</div></section>`;
+}
+
+function champTickerHTML(d) {
+  const s = x => `<span class="rz-strong">${cwEsc(x.name)}</span>${d.phase === 'pre' ? '' : ` <span class="rz-strong">${fmt(x.pts)}</span>`}`;
+  if (d.phase === 'done') {
+    const w = d.winner === d.a.rid ? d.a : d.b, l = w === d.a ? d.b : d.a;
+    return `<span class="rz-tag rz-tag-champ">🏆 ${d.season} Champion</span>${s(w)} <span class="rz-dim">beat</span> ${s(l)}`;
+  }
+  return `<span class="rz-tag rz-tag-champ">🏆 Championship Week</span>${s(d.a)} <span class="rz-dim">vs</span> ${s(d.b)}`;
+}
+
+function paintChampWeek() {
+  const d = champWeek.data;
+  if (!d) return;
+  try {
+    const el = document.getElementById('champ-week');
+    if (el) el.innerHTML = champWeekHTML(d);
+    // Once a new champ is crowned, last year's banner steps aside
+    const old = document.getElementById('reigning-champ');
+    if (old) old.style.display = d.phase === 'done' ? 'none' : '';
+    document.querySelectorAll('.cw-ticker').forEach(t => { t.innerHTML = champTickerHTML(d); });
+  } catch(e) { console.warn('Championship week error:', e); }
+}
+
+async function refreshChampWeek() {
+  try { champWeek.data = await loadChampWeek() || champWeek.data; } catch(e) { console.warn('Championship week unavailable:', e); }
+  paintChampWeek();
+  if (champWeek.data?.phase === 'done') { clearInterval(champWeek.timer); champWeek.timer = null; }
+  else if (champWeek.data && !champWeek.timer) {
+    champWeek.timer = setInterval(() => { if (!document.hidden) refreshChampWeek(); }, 60000);
+  }
+}
+
 async function buildTicker(leagueId) {
   const items = [];
   const sep = () => `<span class="rz-item-sep">◆</span>`;
@@ -3225,6 +3447,10 @@ async function buildTicker(leagueId) {
     // rosterOwner: prefer live rosters (in case ownership changed), fallback to stored
     const rOwner = { ...latestRosterOwner };
     for (const r of rosters) if (r.owner_id) rOwner[r.roster_id] = r.owner_id;
+
+    // 0. Championship week leads the ticker
+    await champWeekReady;
+    if (champWeek.data) items.push(`<span class="rz-item cw-ticker">${champTickerHTML(champWeek.data)}</span>`);
 
     // 1. Reigning champ
     if (champRosters.length) {
