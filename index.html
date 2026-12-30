@@ -989,13 +989,16 @@ button.primary:hover { background: var(--gold2); border-color: var(--gold2); }
 .lb-for.other { background: var(--gold); color: var(--black); }
 .lb-stakes { position: relative; background: var(--dark); padding: 18px 18px 16px; text-align: center; }
 .lb-stakes p { font-size: 15px; line-height: 1.5; margin: 0; color: var(--text); } .lb-stakes p strong { color: var(--gold2); }
-.lb-under { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.55; color: var(--text2); } .lb-under strong { color: var(--text); }
 .lb-owners { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); text-align: left; }
 .lb-owners h3 { font-family: var(--font-display); font-size: 22px; font-weight: 800; font-style: italic; text-transform: uppercase; text-align: center; margin: 0 0 6px; color: var(--text); }
-.lb-own { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13px; }
-.lb-own:first-of-type { border-top: 0; }
-.lb-own div { min-width: 0; overflow-wrap: anywhere; color: var(--text2); line-height: 1.4; } .lb-own div strong { color: var(--text); }
-.lb-own b { font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--gold); }
+.lb-order { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+.lb-order thead th { padding: 8px 6px; font-size: 12px; font-weight: 600; text-align: left; color: var(--text); overflow-wrap: anywhere; vertical-align: bottom; }
+.lb-order tr > :first-child { width: 52px; }
+.lb-order tbody th, .lb-order tbody td { padding: 8px 6px; border-top: 1px solid var(--border); text-align: left; }
+.lb-order tbody th { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--text2); }
+.lb-order .one th { color: var(--gold); font-size: 24px; } .lb-order .one td { background: rgba(240,180,41,.12); }
+.lb-cell { display: flex; align-items: center; gap: 9px; line-height: 1.35; color: var(--text2); } .lb-cell > div:last-child { min-width: 0; overflow-wrap: anywhere; } .lb-cell strong { color: var(--text); }
+@media (max-width: 640px) { .lb-order tr > :first-child { width: 44px; } .split .lb-cell { font-size: 12px; } .split .lb-cell > :not(:last-child) { display: none; } }
 </style>
 </head>
 <body>
@@ -3430,16 +3433,13 @@ async function loadChampWeek() {
         const oid = owner(t ? t.owner_id : rid);
         return { oid, name: dashData.userMap[oid] || 'TBD' };
       };
-      const third = build(bracket.find(b => b.p === 3));
-      [game1, third].filter(Boolean).forEach(g => [g.a, g.b].forEach(x => { x.pick = holder(x.rid); }));
-      const byOwner = {};
-      rosters.forEach(q => {
-        const h = holder(q.roster_id);
-        (byOwner[h.oid] = byOwner[h.oid] || { ...h, from: [] }).from.push({ oid: q.owner_id, name: dashData.userMap[q.owner_id] || 'TBD' });
-      });
-      const owners = Object.values(byOwner).sort((x,y) => y.from.length - x.from.length || x.name.localeCompare(y.name));
-      owners.forEach(o => o.from.sort((x,y) => (y.oid === o.oid) - (x.oid === o.oid)));
-      out.lower = { ...game1, third, pickYear, owners, season: lg.season, slots: out.slots, phase: phaseOf(game1) };
+      [game1.a, game1.b].forEach(x => { x.pick = holder(x.rid); });
+      // League rule: lower bracket winner picks first, everyone else in reverse order of the season standings
+      const table = dashData.seasonSummaries.find(x => x.season === lg.season)?.managers || [];
+      const place = q => table.find(m => m.oid === q.owner_id) || { wins: 0, pf: 0 };
+      const worstFirst = [...rosters].sort((x,y) => place(x).wins - place(y).wins || place(x).pf - place(y).pf)
+        .map(q => ({ rid: q.roster_id, oid: q.owner_id, name: dashData.userMap[q.owner_id] || 'TBD', pick: holder(q.roster_id) }));
+      out.lower = { ...game1, pickYear, worstFirst, season: lg.season, slots: out.slots, phase: phaseOf(game1) };
     }
   } catch(e) { console.warn('Lower bracket unavailable:', e); }
   return out;
@@ -3558,8 +3558,6 @@ function paintDuel(el, d, html) {
 
 // ── BATTLE FOR THE FIRST PICK ─────────────────────────────────────────────
 // The lower bracket winner earns next year's first pick, but whoever holds that team's first gets to use it.
-const cwList = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0,-1).join(', ')} and ${xs[xs.length-1]}`;
-
 function lowerFinalHTML(d) {
   const { a, b } = d;
   const pre = d.phase === 'pre';
@@ -3576,10 +3574,17 @@ function lowerFinalHTML(d) {
   } else {
     stakes = [a,b].map(s => `<p>If ${cwEsc(s.name)} wins, <strong>${own(s) ? `${cwEsc(s.name)} keeps the first pick` : `${cwEsc(s.pick.name)} gets the first pick`}</strong>.</p>`).join('');
   }
-  const t = d.third;
-  const holds = s => s.pick.oid === s.oid ? `${cwEsc(s.name)} still has that ${d.pickYear} first.` : `${cwEsc(s.pick.name)} owns ${cwEsc(s.name)}'s ${d.pickYear} first.`;
-  const under = t ? `<div class="lb-under"><strong>Also playing: ${cwEsc(t.a.name)}${pre ? '' : ' ' + fmt(t.a.pts)} vs ${cwEsc(t.b.name)}${pre ? '' : ' ' + fmt(t.b.pts)}</strong><br>${holds(t.a)} ${holds(t.b)}</div>` : '';
-  const owners = d.owners.map(o => `<div class="lb-own">${av(o.name, o.oid, 30)}<div><strong>${cwEsc(o.name)}</strong><br>${cwEsc(cwList(o.from.map(f => f.oid === o.oid ? 'Own' : `${f.name}'s`)))}</div><b>${o.from.length}</b></div>`).join('');
+  // First-round order for a given winner; before the final ends, show both outcomes side by side
+  const orderIf = rid => [...d.worstFirst.filter(t => t.rid === rid), ...d.worstFirst.filter(t => t.rid !== rid)];
+  const outcomes = (d.winner ? [d.winner === a.rid ? a : b] : [a, b]).map(s => ({ s, order: orderIf(s.rid) }));
+  const cell = t => `<td><div class="lb-cell">${av(t.pick.name, t.pick.oid, 24)}<div><strong>${cwEsc(t.pick.name)}</strong>${t.pick.oid === t.oid ? '' : `<br>from ${cwEsc(t.name)}`}</div></div></td>`;
+  const n = d.worstFirst.length;
+  const rows = d.worstFirst.map((_, i) => {
+    const same = outcomes.every(o => o.order[i].rid === outcomes[0].order[i].rid);
+    const cells = same && outcomes.length > 1 ? cell(outcomes[0].order[i]).replace('<td>', '<td colspan="2">') : outcomes.map(o => cell(o.order[i]).replace('<td>', outcomes.length > 1 ? '<td class="split">' : '<td>')).join('');
+    return `<tr${i === 0 ? ' class="one"' : ''}><th scope="row">1.${String(i+1).padStart(2,'0')}</th>${cells}</tr>`;
+  }).join('');
+  const head = outcomes.length > 1 ? `<thead><tr><td></td>${outcomes.map(o => `<th scope="col">If ${cwEsc(o.s.name)} wins</th>`).join('')}</tr></thead>` : '';
 
   return `<div class="section-label">Lower bracket final</div><div class="lb-wrap">
     <section class="ch lb cyc" aria-label="Battle for the first pick"><div class="ch-half l">${cwGhosts(a)}</div><div class="ch-half r">${cwGhosts(b)}</div><div class="ch-slash"></div><div class="ch-shade"></div>
@@ -3587,7 +3592,8 @@ function lowerFinalHTML(d) {
       <div class="ch-stage">${side(a,b,'l','a')}<div class="ch-mid"><div class="lb-pick">1.01</div><div class="ch-vs">VS</div></div>${side(b,a,'r','b')}</div>
       ${pre ? '' : `<div class="ch-bar"><div class="ch-rope"><div data-ch="rope" style="width:${(a.pts/((a.pts+b.pts)||1)*100).toFixed(1)}%"></div></div><div class="ch-lead" data-ch="lead">${d.winner ? `${cwEsc((d.winner === a.rid ? a : b).name)} wins` : champLead(d)}</div></div>`}
       <div class="ch-duel" aria-hidden="true"></div></section>
-    <div class="lb-stakes">${stakes}${under}<div class="lb-owners"><h3>Who owns the ${d.pickYear} firsts</h3>${owners}</div></div></div>`;
+    <div class="lb-stakes">${stakes}<div class="lb-owners"><h3>${d.pickYear} first round</h3><table class="lb-order">${head}<tbody>${rows}</tbody></table>
+      <div class="cw-note">Picks 2–${n} go in reverse order of the ${d.season} standings.</div></div></div></div>`;
 }
 
 function champWeekHTML(d) {
