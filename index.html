@@ -945,10 +945,29 @@ button.primary:hover { background: var(--gold2); border-color: var(--gold2); }
 @keyframes ch-sweep { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
 @keyframes ch-rise { 0% { transform: translate(0,0); opacity: 0; } 12% { opacity: .9; } 100% { transform: translate(40px,-620px); opacity: 0; } }
 @media (max-width: 640px) {
-  .hero.cw-on { min-height: 470px; } .ch { padding: 24px 8px 30px; } .ch-stage { margin-top: 20px; }
+  .hero.cw-on { min-height: 470px; } .ch { padding: 24px 8px 30px; } .ch.cyc { padding-bottom: 210px; } .ch-stage { margin-top: 20px; }
   .ch-pic { border-width: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .ch, .ch * { animation: none !important; transition: none !important; } .ch-ember, .ch-flash { display: none; } }
+/* Starters cycle behind each side. The photos have a flat gray backdrop; brightness() moves it to
+   50% gray, which hard-light treats as invisible, so only the player shows through. */
+.ch.cyc { justify-content: flex-start; padding-bottom: clamp(200px, 21vw, 250px); }
+.ch-ghost { position: absolute; bottom: 0; height: clamp(236px, 27vw, 320px); aspect-ratio: 350/254; max-width: none; object-fit: cover; opacity: 0; filter: grayscale(1) brightness(.73) contrast(1.55); mix-blend-mode: hard-light; -webkit-mask-image: radial-gradient(ellipse 50% 72% at 50% 62%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 72% at 50% 62%, #000 55%, transparent 100%); transition: opacity 1.1s ease, transform 5.5s ease-out; }
+.ch-half.l .ch-ghost { left: 23%; transform: translateX(-62%) scale(1); } .ch-half.r .ch-ghost { left: 77%; transform: translateX(-38%) scale(1); }
+.ch-half.l .ch-ghost.on, .ch-half.r .ch-ghost.on { opacity: .78; transform: translateX(-50%) scale(1.07); }
+.ch.cyc .ch-half.l { background: radial-gradient(ellipse at 24% 88%, rgba(190,34,42,.85), transparent 48%), radial-gradient(ellipse at 22% 36%, #a81d24 0%, #4d0d14 46%, #14060a 88%); }
+.ch.cyc .ch-half.r { background: radial-gradient(ellipse at 76% 88%, rgba(38,92,220,.85), transparent 48%), radial-gradient(ellipse at 78% 36%, #1f4fc4 0%, #0f2460 46%, #060a18 88%); }
+.ch.cyc .ch-shade { background: linear-gradient(rgba(0,0,0,.45), transparent 26%, transparent 84%, rgba(8,8,13,.88)); }
+.ch-duel { position: absolute; left: 0; right: 0; bottom: 16px; padding: 0 10px; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 10px; align-items: center; font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 1; font-size: clamp(17px, 2.6vw, 32px); color: #fff; text-shadow: 0 2px 10px #000, 0 0 3px #000; }
+.ch-duel span { transition: opacity .35s; } .ch-duel.swap span { opacity: 0; }
+.ch-duel b { font-size: .72em; font-weight: 800; color: var(--black); background: var(--gold); border-radius: 4px; padding: 5px 9px 4px; text-shadow: none; min-width: 3.2em; }
+.ch-duel em { color: var(--gold2); margin-left: .3em; }
+.ch.won .ch-half { clip-path: none; animation: none; background: radial-gradient(ellipse at 50% 42%, #7a5608 0%, #3a2907 48%, #100c05 88%); }
+.ch.won .ch-ghost { height: clamp(260px, 38vw, 440px); } .ch.won .ch-ghost.on { opacity: .7; }
+.ch.won .ch-ghost.gl { left: 17%; } .ch.won .ch-ghost.gr { left: 83%; }
+.ch.won .ch-ghost { transform: translateX(-50%) scale(1); }
+.ch.won .ch-ghost.on { transform: translateX(-50%) scale(1.07); }
+@media (max-width: 640px) { .ch.won { justify-content: flex-start; min-height: 640px; } }
 .cw-head { font-family: var(--font-display); font-size: clamp(28px, 5vw, 42px); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; color: var(--gold); text-align: center; }
 .cw-line b.win { color: var(--gold2); } .cw-line b { color: var(--text2); }
 </style>
@@ -3346,7 +3365,7 @@ async function loadChampWeek() {
     return {
       rid, oid, name: dashData.userMap[oid] || 'TBD', pts: pts(rid, g.r),
       semi: opp ? { name: dashData.userMap[owner(opp)] || '', us: pts(rid,semi.r), them: pts(opp,semi.r) } : null,
-      starters: (last?.starters||[]).map((pid,i) => ({ name: pid === '0' ? 'Empty' : dashData.playerMap[pid]?.name || pid, pts: last.starters_points?.[i] ?? 0 })),
+      starters: (last?.starters||[]).map((pid,i) => ({ pid, name: pid === '0' ? 'Empty' : dashData.playerMap[pid]?.name || pid, pts: last.starters_points?.[i] ?? 0 })),
     };
   };
   const build = g => {
@@ -3405,6 +3424,39 @@ function champLead(d) {
   return gap < 0.005 ? 'All tied up' : `${cwEsc((d.a.pts > d.b.pts ? d.a : d.b).name)} leads by ${fmt(gap)}`;
 }
 
+const cwPhoto = (s, i, cls = '') => {
+  const pid = s?.starters[i]?.pid;
+  return /^\d+$/.test(pid || '') && pid !== '0'
+    ? `<img class="ch-ghost ${cls}" data-i="${i}" src="https://sleepercdn.com/content/nfl/players/${pid}.jpg" alt="" onerror="this.remove()">` : '';
+};
+const cwGhosts = (s, cls) => s.starters.map((_, i) => cwPhoto(s, i, cls)).join('');
+
+// Step both teams through their lineups together: QB vs QB, RB vs RB...
+const champCycle = { i: 0, timer: null };
+function showChampDuel(animate) {
+  const d = champWeek.data, el = document.getElementById('cw-hero');
+  if (!d || !el) return;
+  const n = Math.max(d.a.starters.length, d.b.starters.length);
+  if (!n) return;
+  const i = champCycle.i % n;
+  el.querySelectorAll('.ch-ghost').forEach(g => {
+    const off = g.classList.contains('gr') ? Math.floor(n/2) : 0; // two different players on the winner's screen
+    g.classList.toggle('on', +g.dataset.i === (i + off) % n);
+  });
+  const duel = el.querySelector('.ch-duel');
+  if (!duel) return;
+  const who = s => { const p = s.starters[i]; return p ? `${cwEsc(p.name)}${d.phase === 'live' ? `<em>${fmt(p.pts, 1)}</em>` : ''}` : ''; };
+  const fill = () => { duel.innerHTML = `<span>${who(d.a)}</span><b>${cwEsc(d.slots[i] || 'VS')}</b><span>${who(d.b)}</span>`; duel.classList.remove('swap'); };
+  if (animate) { duel.classList.add('swap'); setTimeout(fill, 350); } else fill();
+}
+function startChampCycle() {
+  clearInterval(champCycle.timer);
+  champCycle.i = 0;
+  showChampDuel(false);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  champCycle.timer = setInterval(() => { if (!document.hidden) { champCycle.i++; showChampDuel(true); } }, 4500);
+}
+
 function champHeroHTML(d) {
   const { a, b } = d;
   const name = s => `<div class="ch-name" style="--n:${Math.max(6, s.name.length)}">${cwEsc(s.name)}</div>`;
@@ -3416,7 +3468,7 @@ function champHeroHTML(d) {
     const count = (dashData.finals||[]).filter(f => f.season !== d.season && f.w === w.oid).length + 1;
     const colors = ['#f0b429','#ffd166','#f0efe8','#ef4444','#3b82f6'];
     const confetti = Array.from({length:110}, (_,i) => `<span style="left:${(i*37)%100}%;background:${colors[i%5]};animation-duration:${3+(i%7)*0.5}s;animation-delay:${(i%17)*0.3}s"></span>`).join('');
-    return `<section class="ch won" aria-label="${d.season} champion">${beams}<div aria-hidden="true">${embers}</div><div class="cw-confetti" aria-hidden="true">${confetti}</div><div class="ch-flash"></div>
+    return `<section class="ch won" aria-label="${d.season} champion"><div class="ch-half">${cwGhosts(w,'gl')}${cwGhosts(w,'gr')}</div>${beams}<div aria-hidden="true">${embers}</div><div class="cw-confetti" aria-hidden="true">${confetti}</div><div class="ch-flash"></div>
       <div class="ch-cup">🏆</div>${champPic(w)}${name(w)}<div class="ch-title">${d.season} DUDFL Champion</div>
       <div class="ch-sub">Beat ${cwEsc(l.name)} ${fmt(w.pts)}–${fmt(l.pts)} for ${count === 1 ? 'a first title' : `title number ${count}`}</div></section>`;
   }
@@ -3425,10 +3477,10 @@ function champHeroHTML(d) {
   const side = (s, o, cls, key) => `<div class="ch-side ${cls}">${champPic(s)}${name(s)}${live ? `<div class="ch-pts${s.pts > o.pts ? ' lead' : ''}" data-ch="${key}">${fmt(s.pts)}</div>` : `<div class="ch-lines">${champStory(s, d)}</div>`}</div>`;
   const r = d.rematch;
   const sub = r ? `Rematch: ${cwEsc(r.winner)} won the ${r.season} final${r.score ? ` ${r.score}` : ''}` : `The ${d.season} DUDFL final`;
-  return `<section class="ch" aria-label="Championship week"><div class="ch-half l"></div><div class="ch-half r"></div><div class="ch-slash"></div>${beams}<div class="ch-shade"></div><div aria-hidden="true">${embers}</div><div class="ch-flash"></div>
+  return `<section class="ch${a.starters.length || b.starters.length ? ' cyc' : ''}" aria-label="Championship week"><div class="ch-half l">${cwGhosts(a)}</div><div class="ch-half r">${cwGhosts(b)}</div><div class="ch-slash"></div>${beams}<div class="ch-shade"></div><div aria-hidden="true">${embers}</div><div class="ch-flash"></div>
     <div class="ch-title">Championship Week</div><div class="ch-sub">${sub}</div>
     <div class="ch-stage">${side(a,b,'l','a')}<div class="ch-mid"><div class="ch-cup">🏆</div><div class="ch-vs">VS</div></div>${side(b,a,'r','b')}</div>
-    ${live ? `<div class="ch-bar"><div class="ch-rope"><div data-ch="rope" style="width:${(a.pts/((a.pts+b.pts)||1)*100).toFixed(1)}%"></div></div><div class="ch-lead" data-ch="lead">${champLead(d)}</div></div>` : ''}</section>`;
+    ${live ? `<div class="ch-bar"><div class="ch-rope"><div data-ch="rope" style="width:${(a.pts/((a.pts+b.pts)||1)*100).toFixed(1)}%"></div></div><div class="ch-lead" data-ch="lead">${champLead(d)}</div></div>` : ''}<div class="ch-duel" aria-hidden="true"></div></section>`;
 }
 
 // Build the banner once per stage so the entrance doesn't replay every minute; live scores update in place
@@ -3437,11 +3489,12 @@ function paintChampHero(d) {
   if (!hero) return;
   let el = document.getElementById('cw-hero');
   if (!el) { el = document.createElement('div'); el.id = 'cw-hero'; hero.appendChild(el); }
-  const key = [d.phase, d.a.oid, d.b.oid, d.winner].join('|');
+  const key = [d.phase, d.a.oid, d.b.oid, d.winner, ...d.a.starters.map(p => p.pid), ...d.b.starters.map(p => p.pid)].join('|');
   if (el.dataset.key !== key) {
     el.innerHTML = champHeroHTML(d);
     el.dataset.key = key;
     hero.classList.add('cw-on');
+    startChampCycle();
     return;
   }
   if (d.phase !== 'live') return;
@@ -3449,6 +3502,7 @@ function paintChampHero(d) {
   for (const [k, s, o] of [['a',d.a,d.b],['b',d.b,d.a]]) { q(k).textContent = fmt(s.pts); q(k).classList.toggle('lead', s.pts > o.pts); }
   q('rope').style.width = `${(d.a.pts/((d.a.pts+d.b.pts)||1)*100).toFixed(1)}%`;
   q('lead').innerHTML = champLead(d);
+  showChampDuel(false);
 }
 
 function champWeekHTML(d) {
