@@ -2016,7 +2016,7 @@ function tabFun() {
     const key = [mu.oA,mu.oB].sort().join('|');
     if (!rivalCounts[key]) rivalCounts[key]={count:0,oA:mu.oA,oB:mu.oB,wA:0,wB:0};
     rivalCounts[key].count++;
-    if (mu.sA>mu.sB) rivalCounts[key].wA++; else if (mu.sB>mu.sA) rivalCounts[key].wB++;
+    if (mu.sA!==mu.sB) rivalCounts[key][(mu.sA>mu.sB ? mu.oA : mu.oB)===rivalCounts[key].oA ? 'wA' : 'wB']++; // teams can be listed in either order
   }
   const topRival = Object.values(rivalCounts).sort((a,b)=>b.count-a.count)[0];
 
@@ -2109,7 +2109,7 @@ function tabFun() {
         <span style="font-size:13px;font-weight:500">${rB}</span>
       </div>
       <div class="fun-stat">${topRival.count} matchups all-time</div>
-      <div class="fun-flavor">${rWinnerName} leads the series ${rWins}&ndash;${rLoss}</div>
+      <div class="fun-flavor">${rWins===rLoss ? 'Series tied' : `${rWinnerName} leads the series`} ${rWins}&ndash;${rLoss}</div>
     </div>`;
   }
 
@@ -3234,7 +3234,7 @@ function renderMoneyTeams(salData, scoringMap, season) {
   function teamCard(team, title, subtitle, accentColor, icon, bg) {
     const sorted = [...team].sort((a,b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
     const totalSalary = team.reduce((s,p)=>s+p.s,0);
-    const avgPPW = team.reduce((s,p)=>s+p.ppw,0)/team.length;
+    const avgPPW = team.reduce((s,p)=>s+p.ppw,0)/(team.length||1);
 
     return `<div style="background:var(--dark2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
 
@@ -3655,10 +3655,11 @@ function paintChampWeek() {
 }
 
 async function refreshChampWeek() {
-  try { champWeek.data = await loadChampWeek() || champWeek.data; } catch(e) { console.warn('Championship week unavailable:', e); }
+  let failed = false; // keep retrying if Sleeper hiccups on the first load
+  try { champWeek.data = await loadChampWeek() || champWeek.data; } catch(e) { failed = true; console.warn('Championship week unavailable:', e); }
   paintChampWeek();
   if (champWeek.data?.phase === 'done' && (champWeek.data.lower?.phase ?? 'done') === 'done') { clearInterval(champWeek.timer); champWeek.timer = null; }
-  else if (champWeek.data && !champWeek.timer) {
+  else if ((champWeek.data || failed) && !champWeek.timer) {
     champWeek.timer = setInterval(() => { if (!document.hidden) refreshChampWeek(); }, 60000);
   }
 }
