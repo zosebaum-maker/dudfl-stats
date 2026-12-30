@@ -914,6 +914,7 @@ button.primary:hover { background: var(--gold2); border-color: var(--gold2); }
 .ch-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(0,0,0,.45), transparent 30%, transparent 62%, rgba(8,8,13,.92)); }
 .ch-title { font-family: var(--font-display); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: .9; font-size: clamp(38px, 8.4vw, 104px); color: var(--gold); text-shadow: 0 4px 0 #6b4a05, 0 10px 34px rgba(0,0,0,.65); animation: ch-drop .55s .75s cubic-bezier(.2,1.3,.4,1) both; }
 .ch-sub { margin-top: 12px; font-size: clamp(13px, 1.6vw, 17px); font-weight: 600; color: #fff; text-shadow: 0 1px 6px #000; animation: ch-fade .5s 1s both; }
+.ch-billing { font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 1; font-size: clamp(24px, 4vw, 46px); }
 .ch-stage { width: 100%; max-width: 1200px; display: grid; grid-template-columns: minmax(0,1fr) clamp(54px, 11vw, 150px) minmax(0,1fr); align-items: start; margin-top: 26px; }
 .ch-side { min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .ch-side.l { animation: ch-inl .7s .15s cubic-bezier(.2,.9,.25,1) both; } .ch-side.r { animation: ch-inr .7s .15s cubic-bezier(.2,.9,.25,1) both; }
@@ -3374,24 +3375,10 @@ async function loadChampWeek() {
   };
   const main = build(final);
   if (!main) return null;
-  // Same two teams as last year's final? Bring up the result
+  // Same two teams as last year's final?
   const lastFinal = (dashData.finals||[]).filter(f => f.season !== lg.season).pop();
   const pair = [main.a.oid, main.b.oid];
-  let rematch = null;
-  if (lastFinal && pair.includes(lastFinal.a) && pair.includes(lastFinal.b)) {
-    rematch = { season: lastFinal.season, winner: dashData.userMap[lastFinal.w] || '', score: '' };
-    try {
-      const prev = lg.previous_league_id;
-      const [pl, pr] = await Promise.all([fetchCached(`${API}/league/${prev}`, `sc_league_${prev}`), fetchCached(`${API}/league/${prev}/rosters`, `sc_season_${prev}_rosters`)]);
-      if (!pl.settings?.playoff_round_type) {
-        const wk = (pl.settings?.playoff_week_start || 15) + lastFinal.r - 1;
-        const mu = await fetchCached(`${API}/league/${prev}/matchups/${wk}`, `sc_season_${prev}_mu${wk}`);
-        const of = oid => { const m = mu.find(x => x.roster_id === pr.find(q => q.owner_id === oid)?.roster_id); return m?.custom_points ?? m?.points; };
-        const win = of(lastFinal.w), lose = of(lastFinal.w === lastFinal.a ? lastFinal.b : lastFinal.a);
-        if (win > lose) rematch.score = `${fmt(win)}–${fmt(lose)}`;
-      }
-    } catch(e) { /* the banner works without last year's score */ }
-  }
+  const rematch = !!lastFinal && pair.includes(lastFinal.a) && pair.includes(lastFinal.b);
   const slotNames = {SUPER_FLEX:'SFLX', REC_FLEX:'FLEX', WRRB_FLEX:'FLEX'};
   return {
     ...main, rematch, season: lg.season, weeks: weeksOf(final.r),
@@ -3475,10 +3462,9 @@ function champHeroHTML(d) {
 
   const live = d.phase === 'live';
   const side = (s, o, cls, key) => `<div class="ch-side ${cls}">${champPic(s)}${name(s)}${live ? `<div class="ch-pts${s.pts > o.pts ? ' lead' : ''}" data-ch="${key}">${fmt(s.pts)}</div>` : `<div class="ch-lines">${champStory(s, d)}</div>`}</div>`;
-  const r = d.rematch;
-  const sub = r ? `Rematch: ${cwEsc(r.winner)} won the ${r.season} final${r.score ? ` ${r.score}` : ''}` : `The ${d.season} DUDFL final`;
+  const sub = d.rematch ? 'The Rematch' : `The ${d.season} DUDFL final`;
   return `<section class="ch${a.starters.length || b.starters.length ? ' cyc' : ''}" aria-label="Championship week"><div class="ch-half l">${cwGhosts(a)}</div><div class="ch-half r">${cwGhosts(b)}</div><div class="ch-slash"></div>${beams}<div class="ch-shade"></div><div aria-hidden="true">${embers}</div><div class="ch-flash"></div>
-    <div class="ch-title">Championship Week</div><div class="ch-sub">${sub}</div>
+    <div class="ch-title">Championship Week</div><div class="ch-sub ch-billing">${sub}</div>
     <div class="ch-stage">${side(a,b,'l','a')}<div class="ch-mid"><div class="ch-cup">🏆</div><div class="ch-vs">VS</div></div>${side(b,a,'r','b')}</div>
     ${live ? `<div class="ch-bar"><div class="ch-rope"><div data-ch="rope" style="width:${(a.pts/((a.pts+b.pts)||1)*100).toFixed(1)}%"></div></div><div class="ch-lead" data-ch="lead">${champLead(d)}</div></div>` : ''}<div class="ch-duel" aria-hidden="true"></div></section>`;
 }
