@@ -1155,6 +1155,13 @@ async function loadAll(startId) {
   renderDashboard();
 }
 
+// Former one-season managers left out of leaderboards, all-time standings and fun awards.
+// Their games still count in H2H, Seasons, Ownership and league totals.
+const EXCLUDED_MANAGERS = new Set([
+  '595357683788341248', // rango0n (2020)
+  '726210323903778816', // JohnnyBGood714 (2021)
+]);
+
 function computeStats(allData, leagueName, playerMap={}) {
   const userMap = {};
   const avatarMap = {};
@@ -1289,8 +1296,10 @@ function computeStats(allData, leagueName, playerMap={}) {
     });
   }
 
-  const managers = Object.values(mgr).filter(m=>m.wins+m.losses>0)
+  const allManagers = Object.values(mgr).filter(m=>m.wins+m.losses>0)
     .sort((a,b)=>(b.wins/(b.wins+b.losses||1))-(a.wins/(a.wins+a.losses||1)));
+
+  const managers = allManagers.filter(m=>!EXCLUDED_MANAGERS.has(m.ownerId));
 
   const nonZero = allMatchups.filter(m=>m.sA>0&&m.sB>0);
   const highGame = [...allMatchups].sort((a,b)=>Math.max(b.sA,b.sB)-Math.max(a.sA,a.sB))[0];
@@ -1416,7 +1425,7 @@ function computeStats(allData, leagueName, playerMap={}) {
     if (r.owner_id) latestRosterOwner[r.roster_id] = r.owner_id;
   }
 
-  return {leagueName,managers,ownershipChanges,seasonSummaries,allMatchups,userMap,avatarMap,totalGames,avgScore,seasons,highGame,lowGame,closestGame,blowout,badLuck,topScorers,topAvgScorers,mostTraded,mostCut,playerMap,champRosters,playerPoints2024,lastSeason,recentRawTxns,latestRosterOwner};
+  return {leagueName,managers,allManagers,ownershipChanges,seasonSummaries,allMatchups,userMap,avatarMap,totalGames,avgScore,seasons,highGame,lowGame,closestGame,blowout,badLuck,topScorers,topAvgScorers,mostTraded,mostCut,playerMap,champRosters,playerPoints2024,lastSeason,recentRawTxns,latestRosterOwner};
 }
 
 function renderDashboard() {
@@ -1754,7 +1763,7 @@ function tabRecords() {
 }
 
 function tabH2H() {
-  const {managers} = dashData;
+  const {allManagers: managers} = dashData;
   const sn = m => m.name.split(' ')[0];
   const hdr = `<th></th>`+managers.map(m=>`<th title="${m.name}">${sn(m)}</th>`).join('');
   const rows = managers.map(mA=>`<tr><th>${sn(mA)}</th>${managers.map(mB=>{
@@ -1798,7 +1807,7 @@ function tabSeasons() {
 }
 
 function tabOwnership() {
-  const {ownershipChanges,managers} = dashData;
+  const {ownershipChanges,allManagers: managers} = dashData;
   return `
     <div class="section-label">Ownership changes detected</div>
     <div class="card-solo">
